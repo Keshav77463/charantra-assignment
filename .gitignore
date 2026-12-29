@@ -1,0 +1,37 @@
+# Local secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Private assignment inputs and private evaluation labels
+data/
+evals/questions.json
+evals/expected.json
+*.zip
+
+# Derived data may contain complete source text
+storage/
+output/
+*.log
+*.pid
+
+# Local environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local design tooling and screenshots
+.impeccable/
+.codex/
+.agents/
+.DS_Store
+Thumbs.db

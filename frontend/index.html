@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142238">
+  <title>Dealroom — Local deal research</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to workspace</a>
+  <aside class="sidebar" aria-label="Workspace navigation">
+    <a class="brand" href="#ask"><span class="brand-mark" data-icon="layers"></span><span>Dealroom<span class="brand-sub">INVESTOR WORKSPACE</span></span></a>
+    <button id="new-question" class="new-question"><span data-icon="plus"></span>New question<span class="shortcut">N</span></button>
+    <nav class="nav-list" aria-label="Main">
+      <a href="#ask" data-route="ask"><span data-icon="message"></span>Ask the deal room</a>
+      <a href="#documents" data-route="documents"><span data-icon="folder"></span>Documents<span id="doc-count" class="nav-count">—</span></a>
+      <a href="#tests" data-route="tests"><span data-icon="checklist"></span>Test suite</a>
+    </nav>
+    <div class="recent-section"><h2>Recent questions</h2><div id="history-list" class="history-list"><p class="history-empty">Your questions stay here<br>during this session.</p></div></div>
+    <div class="sidebar-bottom"><span class="local-dot"></span><div>Local workspace<span>Fictional interview dataset</span></div><span data-icon="shield"></span></div>
+  </aside>
+  <div class="app-shell">
+    <header class="topbar"><div class="breadcrumbs"><span>Workspace</span><span data-icon="chevron"></span><strong id="route-name">Ask the deal room</strong></div><div class="topbar-actions"><span id="connection" class="connection"><i></i>Connecting</span><button id="help-button" class="icon-button" aria-label="How this workspace works" title="How it works"><span data-icon="help"></span></button></div></header>
+    <main id="main" tabindex="-1"></main>
+    <footer class="app-footer"><span>Charantra interview project</span><span>Answers grounded in your local deal documents.</span></footer>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
