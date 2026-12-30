@@ -90,68 +90,75 @@ protection against every attack. The extra questions were used during developmen
 
 ## 4. My most important prompts
 
-These are actual prompts copied exactly from the conversation. No credentials
-or full chat transcripts are included.
+The entries below are organized by engineering objective. Each professional
+summary is an editorial paraphrase, not a claim that it was sent verbatim.
+The original prompts are preserved exactly as required by the template.
+Some prompts were used to review the completed system during interview preparation.
 
-### Prompt 1
+### Prompt 1 - Architectural design
 
 * **Tool:** Codex coding assistant.
-* **Prompt:**
+* **Professional summary (paraphrased):** Describe the end-to-end architecture for a document-grounded investor Q&A service, including heterogeneous ingestion, confidentiality checks, retrieval, answer generation, citation validation and evaluation.
+* **Original prompt (verbatim):**
+
+```text
+so what is our rchitecture now
+```
+
+* **What came back:** An architecture connecting format-specific parsers and OCR to permitted source chunks, ChromaDB, metadata-aware retrieval, answer validation and the required CLI.
+* **What I did with it:** Used the architecture to understand the component boundaries and how to proceed, then requested implementation of the MVP.
+
+### Prompt 2 - Storage and metadata design
+
+* **Tool:** Codex coding assistant.
+* **Professional summary (paraphrased):** Propose a persistent storage strategy for original deal files, extracted text, embeddings and source metadata, with support for direct lookup, document updates and traceable citations.
+* **Original prompt (verbatim):**
 
 ```text
 how we are going to store the data
 ```
 
-* **What came back:** A proposal to preserve original files and store searchable text with source metadata.
-* **What I did with it:** Used it in the architecture discussion and asked about ChromaDB and metadata.
+* **What came back:** A plan to separate original documents from searchable passages and processing metadata. Follow-up discussion compared the initial SQLite proposal with ChromaDB and refined the metadata fields.
+* **What I did with it:** Worked through the technology choices and proceeded with ChromaDB for chunks, embeddings and metadata, while retaining original files and processing manifests separately.
 
-### Prompt 2
+### Prompt 3 - Guardrails and answer integrity
 
 * **Tool:** Codex coding assistant.
-* **Prompt:**
+* **Professional summary (paraphrased):** Explain the application-level guardrails for confidential-source exclusion, prompt-injection detection, evidence grounding, structured responses, citation checks, numerical validation and cost control.
+* **Original prompt (verbatim):**
 
 ```text
-will we be using chroma db
+what are those guardrails
 ```
 
-* **What came back:** An explanation of embedding-based retrieval and how ChromaDB compared with the initial storage proposal.
-* **What I did with it:** Discussed the trade-offs and proceeded with the ChromaDB architecture.
+* **What came back:** A breakdown of checks at ingestion, question processing and output validation, with an explanation of their limitations.
+* **What I did with it:** Used it to review what the MVP actually enforces and to distinguish the custom Python checks from dedicated tools such as Llama Guard or Presidio, which are not integrated.
 
-### Prompt 3
+### Prompt 4 - Security review and production gaps
 
 * **Tool:** Codex coding assistant.
-* **Prompt:**
+* **Professional summary (paraphrased):** Review the implemented security controls for document exposure, credential storage, browser boundaries and model output, and identify the additional controls needed for a real investor deployment.
+* **Original prompt (verbatim):**
 
 ```text
-should we also store metadata
+how are you ensuring security
 ```
 
-* **What came back:** Metadata fields for source identity, location, date/version, financial period and extraction method.
-* **What I did with it:** Asked how metadata helps direct search and used it in the retrieval/citation design.
+* **What came back:** A code-based explanation of pre-index filtering, permitted-source retrieval, loopback hosting, HTTP/browser protections, credential handling and output checks. It also identified missing authentication/RBAC, general PII redaction and local-index encryption.
+* **What I did with it:** Used the review to understand the security boundary and document the remaining production requirements without claiming complete protection.
 
-### Prompt 4
-
-* **Tool:** Codex coding assistant.
-* **Prompt:**
-
-```text
-build it now
-```
-
-* **What came back:** The Python ingestion/retrieval/answering MVP, evaluation runner, tests and documentation.
-* **What I did with it:** Continued the architecture discussion and personally tested the platform using the supplied Q&A.
-
-### Prompt 5
+### Prompt 5 - Frontend and testability
 
 * **Tool:** Codex coding assistant.
-* **Prompt:**
+* **Professional summary (paraphrased):** Build a local browser interface for submitting investor questions, inspecting source passages and citations, selecting document scope, and running the supplied development questions against expected answers.
+* **Original prompt (verbatim):**
 
 ```text
 give me a frontend so that i can test the platform
 ```
 
-* **What came back:** A browser interface for questions, evidence, permitted documents and live checks.
-* **What I did with it:** Selected the question/source/test workflow and used the platform for manual testing.
+* **What came back:** Ask, Documents and Test suite views with source inspection, scoped questions, JSON export and live test progress.
+* **What I did with it:** Selected the question/source/test workflow and personally tested the platform with the given questions and answers.
 
 ## 5. Where the AI was wrong
 
