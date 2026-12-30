@@ -88,6 +88,14 @@ The scorer checks answerability, expected fact strings, source locators and
 specified conflict language. A pass does not prove full semantic correctness or
 protection against every attack. The extra questions were used during development.
 
+### Evaluation metrics update - 30 December 2026
+
+* **Goal:** Add precision/recall and distinguish answerability, answer checks and retrieval quality.
+* **What I asked the AI to do:** Run evaluation metrics such as precision.
+* **What I did myself:** Requested the additional evaluation. The AI implemented the scorer changes and ran the measurements.
+* **What was checked:** Eight independent metric tests cover deliberate mistakes, confusion matrices, duplicate sources, missing outputs and undefined ratios. The complete suite passed 46 tests.
+* **Result:** On the supplied development set, answerability TP=16, TN=4, FP=0 and FN=0; precision/recall/F1=1.0. Document Hit@5=1.0 and MRR@5=0.8594 on 16 source-annotated questions. These are local, in-sample scores. Source-overlap precision/recall@5=0.35/0.875 are annotation-overlap proxies, not true chunk precision/recall. Reports stay in ignored `output/` paths.
+
 ## 4. prompt 
 
 ### Prompt 1 - Architecture

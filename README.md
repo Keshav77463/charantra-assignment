@@ -133,7 +133,8 @@ runs without the private assignment pack:
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The implementation session recorded **38 passing automated tests**, plus browser
+The current suite has **46 passing automated tests**, including eight metric
+regression tests. The implementation session also recorded browser
 checks for questions, citations, OCR sources, scoped retrieval, JSON export,
 live test runs, keyboard navigation and mobile layout.
 
@@ -150,6 +151,40 @@ Scoring checks answerability, expected fact strings, allowed source locators
 and specified conflict language. It does not prove every claim is correct.
 The 60-question runtime check repeated the supplied set with distinct IDs and
 finished in approximately four minutes including indexing; it was a load check.
+
+### Evaluation metrics
+
+The JSON report and CLI now separate several measurements:
+
+- **Answerability precision, recall and F1:** positive means the question can
+  be answered from permitted documents. These measure the decision to answer,
+  not the truth of every generated claim. The confusion matrix is included.
+- **Required-fact recall:** matched expected fact-string groups divided by all
+  required groups. Extra unsupported statements are not scored by this metric.
+- **Citation locator validity and coverage:** references resolve to the permitted
+  index and answered questions have references. This is not semantic entailment.
+- **Document Hit@K and MRR@K:** presence/rank of a listed supporting document
+  among the top K distinct source documents from a separate retrieval pass.
+- **Listed-source precision/recall@K:** overlap with the reference document list.
+  These are annotation-overlap proxies because `expected_docs` is non-exhaustive
+  and may list interchangeable sources. They are not true chunk-relevance scores.
+
+```powershell
+python evals/evaluate.py --questions data/dev_questions.json --expected data/dev_answers.json --output output/dev_evaluation_metrics.json --retrieval-k 5
+```
+
+On the supplied development set, the local baseline recorded TP=16, TN=4,
+FP=0 and FN=0: answerability precision/recall/F1 were each 1.0. Document Hit@5
+was 1.0 and MRR@5 was 0.8594 across 16 source-annotated questions. Listed-source
+overlap precision/recall@5 were 0.35/0.875; unlisted retrieved sources can still
+be relevant. Citation locators were valid for 22/22 emitted references.
+
+These are in-sample, local-extraction results. The additional set has only
+three questions with source-document annotations, so its retrieval metrics do
+not describe all 26 questions. True chunk precision and answer-claim precision
+need additional relevance/claim annotations or manual evaluation. Undefined
+ratios are reported as `null`; missing and malformed predictions are reported
+separately and fail strict checks.
 
 For browser checks, restore the private data, start `web.py`, install optional
 test dependencies with `python -m pip install -r requirements-dev.txt`, and run

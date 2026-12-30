@@ -150,9 +150,17 @@ Behavioral tests construct another fictional deal and check access labels,
 footer restrictions, prompt injection, unknown metrics, citation locators,
 cache invalidation, and isolation between folders. Provider behavior is tested
 with mocks; no live provider request has been made without a configured key.
-The automated suite contains **38 passing tests**, including HTTP boundaries,
-Groq transport, secure credential storage, equivalent decimal figures and city
-subtotal regressions.
+The automated suite contains **46 passing tests**, including HTTP boundaries,
+Groq transport, secure credential storage, equivalent decimal figures, city
+subtotal regressions and eight metric-scoring tests.
+
+The evaluator reports answerability precision/recall/F1 and its confusion matrix,
+required-fact recall, citation locator validity/coverage, and document-level
+Hit@K/MRR@K. Its listed-source precision/recall@K fields are reference-overlap
+proxies, since source lists are not exhaustive and do not annotate relevant
+individual chunks. Retrieval is measured in a separate local pass after all
+answers are generated. These metrics are available in CLI/JSON evaluation
+reports; the browser test table continues to show strict per-question checks.
 Browser tests additionally exercise desktop/mobile questions, linked citations,
 scanned-source reading, scoped questions, JSON downloads and both live test sets:
 
