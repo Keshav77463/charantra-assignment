@@ -88,7 +88,7 @@ The scorer checks answerability, expected fact strings, source locators and
 specified conflict language. A pass does not prove full semantic correctness or
 protection against every attack. The extra questions were used during development.
 
-## 4. Professional prompt examples
+## 4. prompt 
 
 ### Prompt 1 - Architecture
 
