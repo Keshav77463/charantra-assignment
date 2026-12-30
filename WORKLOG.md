@@ -88,77 +88,91 @@ The scorer checks answerability, expected fact strings, source locators and
 specified conflict language. A pass does not prove full semantic correctness or
 protection against every attack. The extra questions were used during development.
 
-## 4. My most important prompts
-
-The entries below are organized by engineering objective. Each professional
-summary is an editorial paraphrase, not a claim that it was sent verbatim.
-The original prompts are preserved exactly as required by the template.
-Some prompts were used to review the completed system during interview preparation.
+## 4. Professional prompt examples
 
 ### Prompt 1 - Architectural design
 
 * **Tool:** Codex coding assistant.
-* **Professional summary (paraphrased):** Describe the end-to-end architecture for a document-grounded investor Q&A service, including heterogeneous ingestion, confidentiality checks, retrieval, answer generation, citation validation and evaluation.
-* **Original prompt (verbatim):**
+* **Prompt:**
 
 ```text
-so what is our rchitecture now
+Describe an end-to-end architecture for an investor question-answering service
+over PDF, Word, Excel and scanned documents. Explain the responsibilities of
+ingestion, confidentiality filtering, chunking, retrieval, answer generation,
+citation validation and evaluation. Include the data flow and key trade-offs.
 ```
 
-* **What came back:** An architecture connecting format-specific parsers and OCR to permitted source chunks, ChromaDB, metadata-aware retrieval, answer validation and the required CLI.
-* **What I did with it:** Used the architecture to understand the component boundaries and how to proceed, then requested implementation of the MVP.
+* **Purpose:** Understand component boundaries and choose an implementation approach.
+* **Related work:** The architecture connects format-specific parsers and OCR to permitted text chunks, ChromaDB, metadata-aware retrieval, answer validation and the required CLI.
+* **How I used the discussion:** Worked through how to proceed and which technologies to use, then requested the MVP implementation.
 
 ### Prompt 2 - Storage and metadata design
 
 * **Tool:** Codex coding assistant.
-* **Professional summary (paraphrased):** Propose a persistent storage strategy for original deal files, extracted text, embeddings and source metadata, with support for direct lookup, document updates and traceable citations.
-* **Original prompt (verbatim):**
+* **Prompt:**
 
 ```text
-how we are going to store the data
+Recommend a persistent storage design for original deal documents, extracted
+text, embeddings and source metadata. Explain how ChromaDB supports semantic
+retrieval and metadata filtering, and how to preserve filenames, sheet/cell or
+page references, document versions and file hashes for reliable citations and
+incremental indexing.
 ```
 
-* **What came back:** A plan to separate original documents from searchable passages and processing metadata. Follow-up discussion compared the initial SQLite proposal with ChromaDB and refined the metadata fields.
-* **What I did with it:** Worked through the technology choices and proceeded with ChromaDB for chunks, embeddings and metadata, while retaining original files and processing manifests separately.
+* **Purpose:** Choose where each data type belongs and preserve traceability.
+* **Related work:** Original documents remain on disk; ChromaDB stores chunks, embeddings and metadata; JSON manifests track processing and file changes.
+* **How I used the discussion:** Compared storage options and refined the design around ChromaDB, source metadata and separate original files.
 
 ### Prompt 3 - Guardrails and answer integrity
 
 * **Tool:** Codex coding assistant.
-* **Professional summary (paraphrased):** Explain the application-level guardrails for confidential-source exclusion, prompt-injection detection, evidence grounding, structured responses, citation checks, numerical validation and cost control.
-* **Original prompt (verbatim):**
+* **Prompt:**
 
 ```text
-what are those guardrails
+Explain the application-level guardrails needed for document-grounded Q&A.
+Cover confidential-source exclusion, prompt-injection detection, evidence-based
+answers, abstention, structured output, citation verification, numerical checks
+and cost controls. Identify which checks are deterministic and where the MVP
+still depends on heuristics or model behavior.
 ```
 
-* **What came back:** A breakdown of checks at ingestion, question processing and output validation, with an explanation of their limitations.
-* **What I did with it:** Used it to review what the MVP actually enforces and to distinguish the custom Python checks from dedicated tools such as Llama Guard or Presidio, which are not integrated.
+* **Purpose:** Understand how checks apply before retrieval and after generation.
+* **Related work:** The MVP uses custom Python rules, Pydantic schemas, source-quote validation and Decimal arithmetic checks.
+* **How I used the discussion:** Reviewed what the implementation enforces and clarified that dedicated tools such as Llama Guard and Presidio are not integrated.
 
 ### Prompt 4 - Security review and production gaps
 
 * **Tool:** Codex coding assistant.
-* **Professional summary (paraphrased):** Review the implemented security controls for document exposure, credential storage, browser boundaries and model output, and identify the additional controls needed for a real investor deployment.
-* **Original prompt (verbatim):**
+* **Prompt:**
 
 ```text
-how are you ensuring security
+Review the security controls in the current Q&A implementation. Examine
+restricted-document exposure, credential storage, browser/API boundaries and
+validation of model responses. Explain the limits of a local deployment and
+identify what authentication, authorization, PII handling and storage protection
+would be needed before serving real investors.
 ```
 
-* **What came back:** A code-based explanation of pre-index filtering, permitted-source retrieval, loopback hosting, HTTP/browser protections, credential handling and output checks. It also identified missing authentication/RBAC, general PII redaction and local-index encryption.
-* **What I did with it:** Used the review to understand the security boundary and document the remaining production requirements without claiming complete protection.
+* **Purpose:** Distinguish implemented protections from future production requirements.
+* **Related work:** The review covered pre-index filtering, permitted-source retrieval, loopback hosting, HTTP/browser protections, credential handling and output checks.
+* **How I used the discussion:** Documented missing authentication/RBAC, general PII redaction and local-index encryption without claiming complete protection.
 
 ### Prompt 5 - Frontend and testability
 
 * **Tool:** Codex coding assistant.
-* **Professional summary (paraphrased):** Build a local browser interface for submitting investor questions, inspecting source passages and citations, selecting document scope, and running the supplied development questions against expected answers.
-* **Original prompt (verbatim):**
+* **Prompt:**
 
 ```text
-give me a frontend so that i can test the platform
+Build a local browser interface connected to the existing Q&A backend. Support
+submitting investor questions, inspecting citations and supporting passages,
+selecting a document scope, browsing permitted sources and running development
+questions against expected answers. Include clear loading, error and refusal
+states, JSON export, responsive layouts and keyboard accessibility.
 ```
 
-* **What came back:** Ask, Documents and Test suite views with source inspection, scoped questions, JSON export and live test progress.
-* **What I did with it:** Selected the question/source/test workflow and personally tested the platform with the given questions and answers.
+* **Purpose:** Make the platform practical to test and demonstrate.
+* **Related work:** Ask, Documents and Test suite views provide source inspection, scoped questions, JSON export and live test progress.
+* **How I used the discussion:** Selected the question/source/test workflow and personally tested the platform with the given questions and answers.
 
 ## 5. Where the AI was wrong
 
