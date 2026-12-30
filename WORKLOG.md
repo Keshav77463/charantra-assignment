@@ -4,127 +4,189 @@
 
 | | |
 |---|---|
-| Name | To be filled in by the candidate |
-| Problem chosen and why | C; candidate chose investor document Q&A |
-| Time | AI-assisted implementation began around 22:09 IST on 29 December 2026; candidate preparation time is not recorded here |
-| What works | Local Chroma/BM25 retrieval, source parsing and OCR, permitted-source citations, batch CLI, interactive CLI, development evaluations |
-| What does not work yet | Live generative backend has not been exercised against a provider; offline extraction is limited; no production authorization layer |
+| Name | Keshav Sachdeva |
+| Problem chosen (A, B or C) and why | C: investor Q&A over deal documents. My focus was designing a workflow that combines different formats, retrieves relevant evidence, and gives traceable answers while protecting restricted information. |
+| Total hours spent (roughly) | Approximately 4-5 hours on architecture, technology choices, understanding the workflow, and personally testing the platform. |
+| What works | Format-specific document parsing, scanned-PDF OCR, ChromaDB storage, semantic/BM25 retrieval, source metadata and citations, confidentiality checks, batch/interactive CLIs, browser source inspection, and local development evaluations. Optional Groq/OpenAI adapters are implemented. |
+| What does not work yet | No recorded live LLM accuracy benchmark; limited reasoning in the local answerer; incomplete support for complex Excel layouts; heuristic injection checks; no production login/RBAC, general PII redaction, or application-level encryption of the local index. |
 
-## 2. AI tools used
+This log consolidates existing development notes, tool results and Git history.
+I confirmed my name, approximate hours, architecture contribution and personal
+platform testing on 30 December 2026. Individual session times were not tracked
+as a personal timesheet and have not been invented below.
 
-| Tool | Purpose | Cost |
-|---|---|---|
-| Codex in this session | Inspect assignment/data, design architecture, implement, run tests, document limitations | Session billing not available to the agent |
-| Local ONNX all-MiniLM-L6-v2 | Create and query document embeddings | No external API charge |
-| Local RapidOCR | Read scanned PDF | No external API charge |
-| Optional OpenAI API | Implemented schema-constrained answer generation; not called live | No live provider calls during this build |
+## 2. AI tools I used
 
-Setup: shell execution and file editing in the local Windows workspace. No
-sub-agents were used during the initial CLI implementation. The later browser
-session used the design skill's required reviewer/documenter handoffs. No candidate-only work or understanding is claimed here.
+| Tool and model | What I used it for | Why this one | Cost, if any |
+|---|---|---|---|
+| Codex coding assistant; exact hosted model ID not recorded | Architecture discussion, file inspection, code generation, tests, debugging and documentation | It could inspect the local files, implement the discussed design and run checks in the workspace | Coding-session/subscription cost was not measured separately |
+| all-MiniLM-L6-v2 through local ONNX Runtime | Embeddings for chunks and questions | Local indexing and semantic search without a paid embedding request per question | No external embedding API charge in recorded runs |
+| RapidOCR with local ONNX models | Read the scanned PDF | One input PDF has no selectable text | No external OCR API charge in recorded runs |
+| Groq adapter, default model openai/gpt-oss-120b | Optional structured answer generation | Supports the schema-based answer and validation approach | Tested with mocks; no live-model cost benchmark recorded |
+| Optional OpenAI adapter; model user-configurable | Alternative structured answer generation | Uses the same source and arithmetic validation flow | No live OpenAI generation run recorded during implementation |
+| Impeccable guidance and AI reviewer/documenter agents | Frontend layout, keyboard/responsive review and design documentation | Helped inspect the implemented browser workflow | No separate cost measurement recorded |
+
+**My setup:** Codex had local terminal/filesystem access in the Windows
+workspace and used Python, Git/GitHub CLI and Playwright with Chrome. The browser
+work used Impeccable guidance and its reviewer/documenter handoffs. No project
+`CLAUDE.md` or `.cursorrules` was used. Credentials stay in the server environment
+or Windows Credential Manager and are not included in this log.
 
 ## 3. Work sessions
 
-### 29 December 2026: implementation session
+### Session 1: 29 December 2026 - architecture and local Q&A MVP
 
-- Goal: build the architecture discussed in chat and provide a working local MVP.
-- User instruction: `build it now`.
-- AI work: extracted the supplied pack, inspected the actual formats and labels,
-  wrote the parsers, confidentiality gates, Chroma index, hybrid retriever,
-  answerers, CLIs, tests and evaluation runner.
-- Candidate work: chose Problem C, supplied the file paths, and discussed storage,
-  ChromaDB, metadata and direct lookup. Candidate code review is not yet recorded.
-- Checks: ran the supplied 20 questions, added 26 separate questions, constructed
-  an independent synthetic deal for behavioral tests, and checked citations.
-- Git: no commits have been made by this session; do not invent a commit history.
+* **Goal:** Build Problem C and understand ingestion, storage, retrieval and citations.
+* **What I asked the AI to do:** Explain storage choices, discuss ChromaDB and metadata, describe the architecture, then build the MVP.
+* **What I did myself:** Chose C, supplied the files, worked on how to proceed and what technologies to use, and asked about storage, metadata and direct search.
+* **What I checked, and how:** I personally tested the platform against the provided questions and answers. Separately, the AI ran development evaluations and tests using independently constructed fixtures.
+* **What went wrong, and how I fixed it:** Indexing concurrency, embedding padding and answer-selection errors were found in tool runs. The AI corrected them and reran checks; section 5 records examples.
+* **Result:** The local ChromaDB/BM25 pipeline, document parsers, source locators, validation and required `ask.py` interface. Included in commit `b5795c4`.
 
-## 4. Prompts that mattered
+### Session 2: 29 December 2026 - browser interface and platform testing
 
-These are actual user messages from this conversation:
+* **Goal:** Ask questions, inspect sources and run sample questions in a browser.
+* **What I asked the AI to do:** Build a frontend. I selected the workflow ?Ask questions, inspect sources, and run sample questions?.
+* **What I did myself:** Selected the testing workflow and personally tested the platform with the given Q&A.
+* **What I checked, and how:** I compared platform answers with supplied answers. The AI additionally ran desktop/mobile checks for citations, OCR sources, scoped questions, exports, refusals and test runs.
+* **What went wrong, and how I fixed it:** Browser review exposed literal `null` text, false conflict notices and keyboard focus loss. The AI fixed these and added regression checks.
+* **Result:** FastAPI browser views for Ask, Documents and Test suite. The recorded browser run passed 11 workflows with no uncaught browser errors. Included in `b5795c4`.
 
-1. `i have chosen c option for interview`
-2. `will we be using chroma db`
-3. `should we also store metadata`
-4. `so what is our rchitecture now`
-5. `build it now`
+### Session 3: 30 December 2026 - optional Groq integration
 
-The resulting implementation follows the Chroma-plus-metadata design. The
-candidate should add their own important future prompts and review decisions.
+* **Goal:** Add model generation with credentials kept outside source code and the browser.
+* **What I asked the AI to do:** Connect an LLM provider to the platform.
+* **What I did myself:** Requested the provider integration. A separate live-model accuracy benchmark is not recorded here.
+* **What I checked, and how:** The AI tested structured output, quotes, numeric checks, truncation handling, usage accounting and secure storage using dummy credentials and mocked responses.
+* **What went wrong, and how I fixed it:** A saved replacement key needed to override an older environment setting. The AI implemented and tested that precedence.
+* **Result:** Groq adapter and `configure_llm.py`, with a hidden local prompt, model-access check and Windows Credential Manager storage. The full automated suite reached 38 passing tests. Included in `b5795c4`.
+
+### Session 4: 30 December 2026 - repository and interview preparation
+
+* **Goal:** Publish relevant code and understand the choices and limitations.
+* **What I asked the AI to do:** Push the code and explain the business, diversified documents, metadata, guardrails and security.
+* **What I did myself:** Worked through the architecture and technology choices, including what to use/not use, and asked follow-up questions about how the system works. My main hands-on contribution was architecture/planning and manual platform testing.
+* **What I checked, and how:** The AI tested a clean checkout, scanned staged files for credential patterns and verified the private pack, evaluation labels, indexes and logs were excluded from Git.
+* **What went wrong, and how I fixed it:** The old worklog still said no commits existed and did not follow the template fully. This version updates that record using verified history and my confirmed contribution.
+* **Result:** Code published to `main` at https://github.com/Keshav77463/charantra-assignment. First commit: `b5795c4`, recorded at `2026-12-30 00:35:41 +05:30`.
+
+The implementation phases were consolidated into that first commit. There is
+no separate commit for each phase, and this log does not imply such a history.
+
+### Recorded validation
+
+| Check | Result | Qualification |
+|---|---|---|
+| Automated tests | 38 passed | Synthetic fixtures, HTTP boundaries and mocked provider checks |
+| Supplied development Q&A | 20/20 passed | Development scorer, not held-out accuracy |
+| Added development Q&A | 26/26 passed | AI-drafted and used during iteration; not an independent held-out set |
+| Browser checks | 11 passed | Desktop, mobile and keyboard workflows |
+| Runtime check | 60 questions in 237.469 seconds, including fresh indexing | Three repetitions of the supplied set with distinct IDs; a load check |
+| Recorded local-run provider usage | USD 0 external API usage | Excludes laptop compute, coding-tool costs and unrecorded personal provider usage |
+
+The scorer checks answerability, expected fact strings, source locators and
+specified conflict language. A pass does not prove full semantic correctness or
+protection against every attack. The extra questions were used during development.
+
+## 4. My most important prompts
+
+These are actual prompts copied exactly from the conversation. No credentials
+or full chat transcripts are included.
+
+### Prompt 1
+
+* **Tool:** Codex coding assistant.
+* **Prompt:**
+
+```text
+how we are going to store the data
+```
+
+* **What came back:** A proposal to preserve original files and store searchable text with source metadata.
+* **What I did with it:** Used it in the architecture discussion and asked about ChromaDB and metadata.
+
+### Prompt 2
+
+* **Tool:** Codex coding assistant.
+* **Prompt:**
+
+```text
+will we be using chroma db
+```
+
+* **What came back:** An explanation of embedding-based retrieval and how ChromaDB compared with the initial storage proposal.
+* **What I did with it:** Discussed the trade-offs and proceeded with the ChromaDB architecture.
+
+### Prompt 3
+
+* **Tool:** Codex coding assistant.
+* **Prompt:**
+
+```text
+should we also store metadata
+```
+
+* **What came back:** Metadata fields for source identity, location, date/version, financial period and extraction method.
+* **What I did with it:** Asked how metadata helps direct search and used it in the retrieval/citation design.
+
+### Prompt 4
+
+* **Tool:** Codex coding assistant.
+* **Prompt:**
+
+```text
+build it now
+```
+
+* **What came back:** The Python ingestion/retrieval/answering MVP, evaluation runner, tests and documentation.
+* **What I did with it:** Continued the architecture discussion and personally tested the platform using the supplied Q&A.
+
+### Prompt 5
+
+* **Tool:** Codex coding assistant.
+* **Prompt:**
+
+```text
+give me a frontend so that i can test the platform
+```
+
+* **What came back:** A browser interface for questions, evidence, permitted documents and live checks.
+* **What I did with it:** Selected the question/source/test workflow and used the platform for manual testing.
 
 ## 5. Where the AI was wrong
 
-| Issue | How detected | Correction |
-|---|---|---|
-| The initial inspection flagged incidental words such as `internal medicine` as potential restrictions | Read actual document headers, footers and surrounding prose | Use access-label patterns and catalog sharing flags, not a blanket keyword ban |
-| Two first-pass indexing commands overlapped and one deleted the other's derived collection | Chroma raised a collection-not-found error | Add an interprocess file lock around indexing |
-| Dynamic token padding produced ragged arrays in the bundled embedding implementation | First embedding pass raised an array-shape error | Restore fixed-length padding and reuse a CPU-limited ONNX session |
-| Local selection used a city hospital count for a company-wide question | Compared the generated answer with source documents and dev expectations | Separate city qualifiers from company totals and improve total-count retrieval |
-| The initial scorer rejected `5 Cr.` because its boundary check disallowed sentence punctuation | Read the answer and expected aliases side by side | Use distinct numeric and textual fact boundaries |
-| The first extra-question run confused average revenue per patient with a monthly revenue row | Reviewed failed evaluation cases | Treat the complete metric phrase as the retrieval/selection target |
-| A scanned-letter demo query was routed to the auditor identity because the filename contained `auditor` | Read the interactive demo output | Separate source names from question intent and add a regression test |
+These are real recorded failures. Tool-level failures and fixes were handled by
+the AI tooling unless stated otherwise; my separate contribution was architecture
+and manual platform testing.
 
-The additional question set was used during development, so its final score is
-not an unbiased held-out estimate. See reports in `output/` for measured scores.
-
-Runtime check: a 60-question batch built from three repetitions with distinct
-IDs completed in 237.469 seconds including fresh indexing, with no provider API
-calls. This measured load/runtime, not accuracy on 60 independent questions.
+| What the AI gave me | What was wrong | How I noticed | What I did |
+|---|---|---|---|
+| A broad scan for `internal` | It flagged ordinary prose such as `internal medicine` | Reading actual labels and surrounding text showed false positives | The AI narrowed matching to access labels and catalog sharing flags |
+| Overlapping indexing runs | One run deleted a derived collection while another was writing | Chroma returned a collection-not-found error | The AI added an interprocess file lock |
+| Dynamic embedding padding | Encoded batch arrays had different lengths | The embedding run failed with an array-shape error | The AI restored fixed padding and reused a CPU-limited ONNX session |
+| A city count used as a company total | A subtotal answered an unqualified company-wide question | Answers were compared with source documents and supplied expectations | The AI separated city qualifiers from company totals; I also tested with supplied Q&A |
+| A scorer rejecting sentence punctuation | A correct fact was marked wrong because of its boundary rule | The answer and expected aliases agreed when read side by side | The AI separated numeric and textual boundary checks |
+| A scanned-letter revenue question routed to auditor identity | A filename overrode the requested metric | The demo returned the wrong kind of answer | The AI separated source names from question intent and added a regression test |
+| False conflict notices | Equivalent decimal formats and city subtotals were treated as conflicting company figures | Reading the rendered answer exposed the mismatch | The AI added Decimal comparison and scope-aware filtering |
+| Literal `null` in evidence cards | Optional DOM nodes were appended as text | The browser screenshot showed extra text | The AI corrected optional-node rendering and added an assertion |
+| Keyboard focus lost on rerender | Actions and test polling interrupted keyboard navigation | Interface review and keyboard checks identified the issue | The AI added stable focus restoration, retained selection and persistent expanded checks |
 
 ## 6. Who did what
 
-| Part | Contribution | Candidate can explain/change without AI? |
+| Part of the project | Mostly AI, mostly me, or both | Can I explain it and change it without AI? |
 |---|---|---|
-| Reading formats and implementation | Mostly AI | Candidate to assess |
-| Main retrieval/answer logic | Mostly AI, after architecture discussion | Candidate to assess |
-| Prompts inside the application | AI | Candidate to assess |
-| Tests and evaluation script | AI | Candidate to assess |
-| Additional evaluation questions | AI-authored, not claimed as candidate-authored | Candidate must review and add their own |
-| Documentation | AI | Candidate to assess |
+| Problem choice and workflow | Mostly me | I chose C and worked on how to proceed |
+| Architecture and technology choices | Both | I worked on storage, ChromaDB, metadata and the workflow; I should practise a small independent implementation change |
+| Reading the input files | Mostly AI | I am reviewing the format-specific parsing; an independent parser change is not recorded |
+| Main logic | Mostly AI, with my architecture input | I am working through ingestion, retrieval and validation; independent modification has not been assessed |
+| Prompts inside the program | Mostly AI | I discussed grounding and guardrails; an independently edited/tested prompt is not recorded |
+| Manual platform testing | Mostly me | I personally tested the given questions and answers |
+| Automated tests and evaluation script | Mostly AI | I should practise adding a test and explaining the scorer's limitations |
+| Additional development questions | Mostly AI | The 26 questions were AI-drafted, not claimed as independently authored by me |
+| Frontend implementation | Mostly AI, with my workflow selection | I selected the workflow and tested the platform; independent frontend modification has not been assessed |
+| Documentation | Both | I confirmed time and personal contributions; the AI drafted and consolidated the record |
 
 ## 7. Looking back
 
-- Candidate decisions against AI advice: not recorded; do not invent one.
-- With one more day: candidate code walkthrough, genuinely held-out questions,
-  live model comparison if configured, and stronger conflict/claim verification.
-
-## Browser interface session
-
-User request: `give me a frontend so that i can test the platform`.
-Confirmed workflow: `Ask questions, inspect sources, and run sample questions`.
-
-- Added `web.py` and static HTML/CSS/JavaScript. The local server is bound to
-  127.0.0.1:8000. Original source files, private filenames and project files are
-  outside the served frontend routes.
-- Added question/source views, permitted document browsing, scoped questions,
-  JSON export and live 20/26-question runs. Expected facts are only read after
-  each backend answer returns.
-- Browser inspection caught literal `null` text in evidence cards; corrected
-  optional DOM-node appending.
-- Real answer inspection caught a false conflict between `38` and `38.0`;
-  compare numeric values using Decimal. Also exclude city subtotals from
-  company-wide revenue/EBITDA comparisons. Added independent regression cases.
-- Finish review caught keyboard focus loss during rerenders. Added stable focus
-  identities, selection restoration, retained open check details, and focus
-  placement when opening a document or saved answer.
-- Automated suite: 28 tests pass. Browser tests run real desktop and mobile
-  workflows; reports are in `output/browser_checks.json`.
-- Used Impeccable design guidance and its explicitly required independent
-  reviewer/documenter handoffs. The design was implemented directly from the
-  confirmed workflow; no concept roll or approved comp was used. That procedural
-  deviation is documented rather than attributing a later seed to the design.
-
-## Groq connection session
-
-- User supplied a Groq-style key in chat and requested a connection. The key is
-  deliberately not reproduced here, stored, or used for a request. Advised
-  revocation and replacement because it had been shared in chat.
-- Added a Groq chat-completions adapter using the OpenAI-compatible endpoint,
-  strict structured outputs, existing quote/citation/arithmetic checks and
-  explicit suppression of provider reasoning fields.
-- Added `configure_llm.py`: a local hidden prompt, account/model-list check,
-  Windows Credential Manager storage, and non-secret model settings. The
-  browser detects configuration changes without a server restart.
-- Added Groq choices to browser, batch CLI and interactive CLI. Default local
-  extraction and local test-suite behavior are preserved.
-- Tests use dummy credentials and mocks; no live connection or live-model
-  answer quality is claimed before a replacement key is entered locally.
+* **The one decision I made against the AI's advice, and why:** None recorded. I questioned the initial storage proposal and discussed ChromaDB, but the AI also recommended ChromaDB during that discussion, so I do not present this as rejecting its final advice.
+* **What I would do next with one more day:** Practise a small independent code change and add a test; create genuinely held-out questions; benchmark the selected LLM on permitted evidence; improve complex tables and conflict handling; and design authenticated, per-request document authorization before a real investor deployment.
