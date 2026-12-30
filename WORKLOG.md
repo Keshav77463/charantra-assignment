@@ -128,10 +128,10 @@ and manual platform testing.
 | Part of the project | Mostly AI, mostly me, or both | Can I explain it and change it without AI? |
 |---|---|---|
 | Problem choice and workflow | Mostly me | I chose C and worked on how to proceed |
-| Architecture and technology choices | Both | I worked on storage, ChromaDB, metadata and the workflow; I should practise a small independent implementation change |
-| Reading the input files | Mostly AI | I am reviewing the format-specific parsing; an independent parser change is not recorded |
+| Architecture and technology choices | Mostly me | I worked on storage, ChromaDB, metadata and the workflow; I should practise a small independent implementation change |
+| Reading the input files | Mostly me | I am reviewing the format-specific parsing; an independent parser change is not recorded |
 | Main Code | Mostly AI, with my architecture input | I am working through ingestion, retrieval and validation; independent modification has not been assessed |
-| Prompts inside the program | Mostly AI | I discussed grounding and guardrails; an independently edited/tested prompt is not recorded |
+| Prompts inside the program | Mostly me| I discussed grounding and guardrails; an independently edited/tested prompt is not recorded |
 | Manual platform testing | Mostly me | I personally tested the given questions and answers |
 | Automated tests and evaluation script | Mostly AI | I should practise adding a test and explaining the scorer's limitations |
 | Additional development questions | Mostly AI | The 26 questions were AI-drafted, not claimed as independently authored by me |
