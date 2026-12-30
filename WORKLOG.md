@@ -8,7 +8,7 @@
 | Problem chosen (A, B or C) and why | C: investor Q&A over deal documents. My focus was designing a workflow that combines different formats, retrieves relevant evidence, and gives traceable answers while protecting restricted information. |
 | Total hours spent (roughly) | Approximately 4-5 hours on architecture, technology choices, understanding the workflow, and personally testing the platform. |
 | What works | Format-specific document parsing, scanned-PDF OCR, ChromaDB storage, semantic/BM25 retrieval, source metadata and citations, confidentiality checks, batch/interactive CLIs, browser source inspection, and local development evaluations. Optional Groq/OpenAI adapters are implemented. |
-| What does not work yet | No recorded live LLM accuracy benchmark; limited reasoning in the local answerer; incomplete support for complex Excel layouts; heuristic injection checks; no production login/RBAC, general PII redaction, or application-level encryption of the local index. |
+| What does not work yet | Dedicated input/output guardrail models have not been integrated; current checks are rule-based. Production RBAC and OAuth integration are not implemented. |
 
 This log consolidates existing development notes, tool results and Git history.
 I confirmed my name, approximate hours, architecture contribution and personal
