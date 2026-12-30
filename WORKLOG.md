@@ -90,89 +90,20 @@ protection against every attack. The extra questions were used during developmen
 
 ## 4. Professional prompt examples
 
-### Prompt 1 - Architectural design
+### Prompt 1 - Architecture
 
-* **Tool:** Codex coding assistant.
-* **Prompt:**
+How should we design a system that reads different deal documents and answers
+investor questions with sources?
 
-```text
-Describe an end-to-end architecture for an investor question-answering service
-over PDF, Word, Excel and scanned documents. Explain the responsibilities of
-ingestion, confidentiality filtering, chunking, retrieval, answer generation,
-citation validation and evaluation. Include the data flow and key trade-offs.
-```
+### Prompt 2 - Storage
 
-* **Purpose:** Understand component boundaries and choose an implementation approach.
-* **Related work:** The architecture connects format-specific parsers and OCR to permitted text chunks, ChromaDB, metadata-aware retrieval, answer validation and the required CLI.
-* **How I used the discussion:** Worked through how to proceed and which technologies to use, then requested the MVP implementation.
+How should we store document text, embeddings and metadata in ChromaDB so we
+can search them and show the correct source?
 
-### Prompt 2 - Storage and metadata design
+### Prompt 3 - Security and guardrails
 
-* **Tool:** Codex coding assistant.
-* **Prompt:**
-
-```text
-Recommend a persistent storage design for original deal documents, extracted
-text, embeddings and source metadata. Explain how ChromaDB supports semantic
-retrieval and metadata filtering, and how to preserve filenames, sheet/cell or
-page references, document versions and file hashes for reliable citations and
-incremental indexing.
-```
-
-* **Purpose:** Choose where each data type belongs and preserve traceability.
-* **Related work:** Original documents remain on disk; ChromaDB stores chunks, embeddings and metadata; JSON manifests track processing and file changes.
-* **How I used the discussion:** Compared storage options and refined the design around ChromaDB, source metadata and separate original files.
-
-### Prompt 3 - Guardrails and answer integrity
-
-* **Tool:** Codex coding assistant.
-* **Prompt:**
-
-```text
-Explain the application-level guardrails needed for document-grounded Q&A.
-Cover confidential-source exclusion, prompt-injection detection, evidence-based
-answers, abstention, structured output, citation verification, numerical checks
-and cost controls. Identify which checks are deterministic and where the MVP
-still depends on heuristics or model behavior.
-```
-
-* **Purpose:** Understand how checks apply before retrieval and after generation.
-* **Related work:** The MVP uses custom Python rules, Pydantic schemas, source-quote validation and Decimal arithmetic checks.
-* **How I used the discussion:** Reviewed what the implementation enforces and clarified that dedicated tools such as Llama Guard and Presidio are not integrated.
-
-### Prompt 4 - Security review and production gaps
-
-* **Tool:** Codex coding assistant.
-* **Prompt:**
-
-```text
-Review the security controls in the current Q&A implementation. Examine
-restricted-document exposure, credential storage, browser/API boundaries and
-validation of model responses. Explain the limits of a local deployment and
-identify what authentication, authorization, PII handling and storage protection
-would be needed before serving real investors.
-```
-
-* **Purpose:** Distinguish implemented protections from future production requirements.
-* **Related work:** The review covered pre-index filtering, permitted-source retrieval, loopback hosting, HTTP/browser protections, credential handling and output checks.
-* **How I used the discussion:** Documented missing authentication/RBAC, general PII redaction and local-index encryption without claiming complete protection.
-
-### Prompt 5 - Frontend and testability
-
-* **Tool:** Codex coding assistant.
-* **Prompt:**
-
-```text
-Build a local browser interface connected to the existing Q&A backend. Support
-submitting investor questions, inspecting citations and supporting passages,
-selecting a document scope, browsing permitted sources and running development
-questions against expected answers. Include clear loading, error and refusal
-states, JSON export, responsive layouts and keyboard accessibility.
-```
-
-* **Purpose:** Make the platform practical to test and demonstrate.
-* **Related work:** Ask, Documents and Test suite views provide source inspection, scoped questions, JSON export and live test progress.
-* **How I used the discussion:** Selected the question/source/test workflow and personally tested the platform with the given questions and answers.
+How can we keep private documents out of answers, handle unsafe instructions
+and check that answers are supported by the sources?
 
 ## 5. Where the AI was wrong
 
